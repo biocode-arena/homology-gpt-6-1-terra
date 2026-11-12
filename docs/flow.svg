@@ -29,7 +29,7 @@
 <text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Encode proteins and pick mode</text>
 <text x="28" y="198.32" font-size="12" fill="#56657a">Encode 20 amino acids plus unknowns; small mode uses databases</text>
 <text x="28" y="213.32" font-size="12" fill="#56657a">&lt;64 MiB, large mode uses the rest.</text>
-<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: duplicate query ids</text>
+<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: duplicate query IDs</text>
 </g>
 <g data-stage="index">
 <rect x="16" y="267" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
@@ -109,7 +109,7 @@
 <text x="28" y="1450.04" font-size="14" fill="#202c3a" font-weight="600">Convert and write ranked hits</text>
 <text x="28" y="1470.32" font-size="12" fill="#56657a">Deduplicate; E-values and bits use λ=0.267, K=0.041. If no</text>
 <text x="28" y="1485.32" font-size="12" fill="#56657a">large-mode hits, align the first target.</text>
-<text x="28" y="1499.96" font-size="11" fill="#56657a">Drops: duplicate target ids</text>
+<text x="28" y="1499.96" font-size="11" fill="#56657a">Drops: duplicate target IDs</text>
 </g>
 <g data-input="queries">
 <rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
