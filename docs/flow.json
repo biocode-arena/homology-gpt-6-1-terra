@@ -1,0 +1,735 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "gpt-6.1-terra",
+  "category": "homology",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "search.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "queries",
+      "label": "Queries",
+      "format": "protein FASTA",
+      "read": true
+    },
+    {
+      "id": "database",
+      "label": "Database",
+      "format": "protein FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "hits",
+      "label": "Ranked hits",
+      "format": "TSV: query, target, E-value, bits"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Encode proteins and pick mode",
+      "detail": "Encode 20 amino acids plus unknowns; small mode uses databases <64 MiB, large mode uses the rest.",
+      "methods": [
+        "sequence_representation/alphabet/full_amino_acid_alphabet"
+      ],
+      "condition": null,
+      "drops": "duplicate query IDs",
+      "reads": [
+        "queries",
+        "database"
+      ],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            47,
+            47
+          ],
+          "snippet": "sub[i][j]=(i<20&&j<20)?MAT[i][j]:-4;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            124,
+            124
+          ],
+          "snippet": "while(qr.next(s))if(query_ids.insert(s.id).second)queries.push_back(move(s));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            124,
+            124
+          ],
+          "snippet": "if(st.st_size<64LL*1024*1024)small_search(queries,db,argv[3],nt);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            50,
+            50
+          ],
+          "snippet": "Reader(const char *p):f(p)"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            124,
+            124
+          ],
+          "snippet": "Reader db(argv[2]);"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "title": "Group and index query words",
+      "detail": "Index five-symbol query words in 10 residue groups at offsets 0–4 and 0,2,4,5,7.",
+      "methods": [
+        "sequence_representation/alphabet/reduced_amino_acid_alphabet"
+      ],
+      "condition": "If large",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            49,
+            49
+          ],
+          "snippet": "const char* groups[]={\"A\",\"G\",\"C\",\"DE\",\"FYW\",\"HNQ\",\"ILMV\",\"KR\",\"P\",\"ST\"};"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            114,
+            114
+          ],
+          "snippet": "Index idx[2]={make_index(queries,0),make_index(queries,1)};"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            56,
+            56
+          ],
+          "snippet": "ix.v[cur[x]++]={(uint32_t)j,(uint32_t)i};"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "title": "Match sampled target words",
+      "detail": "Scan 8,192 targets; initial stride 2. Skip buckets >1,000; add spaced seeds above 12M estimated targets.",
+      "methods": [
+        "seeding/exact_words/contiguous_exact_word",
+        "seeding/exact_words/spaced_seed",
+        "seeding/position_sampling/seed_position_sampling"
+      ],
+      "condition": "If large",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            116,
+            116
+          ],
+          "snippet": "while(batch.size()<8192&&db.next(s))batch.push_back(move(s));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            52,
+            52
+          ],
+          "snippet": "static const int pat[2][6]={{0,1,2,3,4,0},{0,2,4,5,7,0}};"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            115,
+            115
+          ],
+          "snippet": "int threshold=28,patterns=1,stride=2;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            117,
+            117
+          ],
+          "snippet": "if(estimate>12000000){patterns=2;threshold=26;time_budget=72000;}"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "if(end-begin>1000)continue;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "for(int p=0;p+8<=(int)t.a.size();p+=stride)"
+        }
+      ]
+    },
+    {
+      "id": "ungapped",
+      "title": "Extend seed matches",
+      "detail": "Eight-residue score ≥10; extend ≤80 each way, X-drop 12. First score ≥28 (26 above 12M targets) admits pair.",
+      "methods": [
+        "prefilter/ungapped_filtering/ungapped_extension"
+      ],
+      "condition": "If large",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            57,
+            57
+          ],
+          "snippet": "for(int i=0;i<8;i++)s+=sub[q[a+i]][t[b+i]];if(s<10)return 0;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            57,
+            57
+          ],
+          "snippet": "for(int i=1;i<=80&&a>=i&&b>=i;i++)"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            57,
+            57
+          ],
+          "snippet": "if(x<best-12)break;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "if(best[v.q])continue;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "if(score>=threshold&&score>best[v.q])"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Align query–target pairs",
+      "detail": "Smith–Waterman over full sequences, affine gaps 11/1; all pairs if small, seed-admitted pairs if large.",
+      "methods": [
+        "gapped_alignment/matrix_dp/full_matrix_dp",
+        "scoring_system/substitution_scoring/matrix_with_affine_gaps"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            61,
+            61
+          ],
+          "snippet": "open=_mm_set1_epi16(11),ext=_mm_set1_epi16(1)"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            62,
+            62
+          ],
+          "snippet": "auto h=_mm_adds_epi16(diag,p.v[a*n+i]);h=_mm_max_epi16(h,zero);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            64,
+            64
+          ],
+          "snippet": "return *max_element(a,a+8);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            90,
+            90
+          ],
+          "snippet": "raw[j]=full_align(basic,db[j].a,h0,h1,es);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "int raw=full_align(profiles[qi],t.a,h0,h1,es);"
+        }
+      ]
+    },
+    {
+      "id": "large_scores",
+      "title": "Penalize and retain hits",
+      "detail": "Subtract 4 max(0, ln(target/query)) and max(0, reverse−raw−10); keep scores ≥60 and top 4,000.",
+      "methods": [],
+      "condition": "If large",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "score-=4*max(0.0,log((double)t.a.size()/queries[qi].a.size()));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "int reverse_score=full_align(profiles[qi],reverse_target,h0,h1,es);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "score-=max(0,reverse_score-raw-10);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            118,
+            118
+          ],
+          "snippet": "if(score>=60)res[th].push_back({qi,(float)score,t.id});"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            119,
+            119
+          ],
+          "snippet": "if(heap.size()<4000)heap.push({h.score,move(h.id)});"
+        }
+      ]
+    },
+    {
+      "id": "tune",
+      "title": "Tune later seed scans",
+      "detail": "Tune threshold, pattern count and stride toward 6,000 s, or 72,000 s for estimated targets >12M.",
+      "methods": [],
+      "condition": "If large, every 16 batches",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            120,
+            120
+          ],
+          "snippet": "if(rounds%16==0&&pos>0&&pos<filebytes)"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            120,
+            120
+          ],
+          "snippet": "if(threshold<34)threshold+=2;else if(patterns>1)patterns=1;else if(stride<64)stride*=2;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            115,
+            115
+          ],
+          "snippet": "double time_budget=6000,last_elapsed=0;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            117,
+            117
+          ],
+          "snippet": "if(estimate>12000000){patterns=2;threshold=26;time_budget=72000;}"
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "title": "Train position scores",
+      "detail": "Train log-odds scores from ≤20 of 80 hits scoring ≥60; require 40 % coverage and 20 % identity.",
+      "methods": [
+        "scoring_system/profile_scoring/position_specific_score_matrix"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            90,
+            90
+          ],
+          "snippet": "if(raw[j]>=60&&db[j].id!=query.id)order.push_back(j);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            90,
+            90
+          ],
+          "snippet": "if(order.size()>80)order.resize(80);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            78,
+            78
+          ],
+          "snippet": "return pairs.size()>=min(q.size(),t.size())*0.4 && identity>=pairs.size()*0.2;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            81,
+            81
+          ],
+          "snippet": "scores[i][a]=2*profile_odds[q[i]][a];"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            82,
+            82
+          ],
+          "snippet": "scores[i][a]+=profile_odds[db[j].a[k]][a];}if(used>=20)break;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            84,
+            84
+          ],
+          "snippet": "v[k]=z<n?lround(20*log(scores[z][a]/weights[z])):-400;"
+        }
+      ]
+    },
+    {
+      "id": "rescore",
+      "title": "Rescan with the profile",
+      "detail": "Realign all targets once; match median and 95th percentile to raw scores, adding a bonus capped at 20.",
+      "methods": [
+        "search_strategy/pass_structure/iterative_profile_search"
+      ],
+      "condition": "If trained",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            90,
+            90
+          ],
+          "snippet": "if(trained){for(size_t j=0;j<db.size();j++)ps[j]=full_align4(profile,db[j].a,h0,h1,es);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            86,
+            86
+          ],
+          "snippet": "size_t a=tmp.size()/2,b=tmp.size()*95/100;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            90,
+            90
+          ],
+          "snippet": "coefficient=(r.second-r.first)/max(1.0,(p.second-p.first)/4.0);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            91,
+            91
+          ],
+          "snippet": "score+=min(20.0,max(0.0,p-score));"
+        }
+      ]
+    },
+    {
+      "id": "small_scores",
+      "title": "Adjust and rank small hits",
+      "detail": "Use raw scores if untrained; subtract 6|ln length ratio|. Keep ≥55 and top 4,000, or the best hit.",
+      "methods": [
+        "search_strategy/pass_structure/single_pass"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            83,
+            83
+          ],
+          "snippet": "if(!used)return false;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            91,
+            91
+          ],
+          "snippet": "double score=raw[j];if(trained)"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            91,
+            91
+          ],
+          "snippet": "score-=6*abs(log((double)db[j].a.size()/query.a.size()));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            91,
+            91
+          ],
+          "snippet": "if(score>=55)v.push_back(h);}if(v.empty())v.push_back(fallback);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            91,
+            91
+          ],
+          "snippet": "if(v.size()>4000){nth_element(v.begin(),v.begin()+4000,v.end(),hit_greater);v.resize(4000);}"
+        }
+      ]
+    },
+    {
+      "id": "reciprocal",
+      "title": "Mix directional scores",
+      "detail": "Mix forward/reverse scores 75/25; impute missing reverse as (forward+35)/2; retain top 4,000.",
+      "methods": [],
+      "condition": "If small and ID sets match",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            94,
+            94
+          ],
+          "snippet": "if(q.size()==db.size()){"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            96,
+            96
+          ],
+          "snippet": "bool same=db_ids.size()==db.size();"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            97,
+            97
+          ],
+          "snippet": "auto it=db_ids.find(q[i].id);if(it==db_ids.end())same=false;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            102,
+            102
+          ],
+          "snippet": "float other=has_reverse?it->score:(h.score+35.0f)/2.0f;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            103,
+            103
+          ],
+          "snippet": "combined[i].push_back({h.target,0.75f*h.score+0.25f*other});"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            104,
+            104
+          ],
+          "snippet": "if(!has_reverse)combined[j].push_back({q_to_db[i],0.75f*other+0.25f*h.score});"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            106,
+            106
+          ],
+          "snippet": "if(v.size()>4000){nth_element(v.begin(),v.begin()+4000,v.end(),hit_greater);v.resize(4000);}"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Convert and write ranked hits",
+      "detail": "Deduplicate; E-values and bits use λ=0.267, K=0.041. If no large-mode hits, align the first target.",
+      "methods": [],
+      "condition": null,
+      "drops": "duplicate target IDs",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            87,
+            87
+          ],
+          "snippet": "double normalized=score-log(max<size_t>(1,qlen)/150.0)/0.267;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            87,
+            87
+          ],
+          "snippet": "double bits=(0.267*normalized-log(0.041))/log(2.0);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            87,
+            87
+          ],
+          "snippet": "double ev=0.041*150.0*(double)residues*exp(-0.267*normalized);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            109,
+            109
+          ],
+          "snippet": "if(seen.insert(db[h.target].id).second)output_record"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            122,
+            122
+          ],
+          "snippet": "if(seen.insert(h.id).second)output_record"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            122,
+            122
+          ],
+          "snippet": "if(v.empty()&&!fallback.id.empty())"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            122,
+            122
+          ],
+          "snippet": "int score=full_align(profiles[qi],fallback.a,a,b,c);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "index"
+    ],
+    [
+      "seed"
+    ],
+    [
+      "ungapped"
+    ],
+    [
+      "align"
+    ],
+    [
+      "large_scores"
+    ],
+    [
+      "tune"
+    ],
+    [
+      "train"
+    ],
+    [
+      "rescore"
+    ],
+    [
+      "small_scores"
+    ],
+    [
+      "reciprocal"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 2,
+      "last_row": 6,
+      "label": "If large: repeat per 8,192 targets"
+    }
+  ],
+  "bypass": []
+}

@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Encode proteins and pick mode",
+    "Group and index query words",
+    "Match sampled target words",
+    "Extend seed matches",
+    "Align query\u2013target pairs",
+    "Penalize and retain hits",
+    "Tune later seed scans",
+    "Train position scores",
+    "Rescan with the profile",
+    "Adjust and rank small hits",
+    "Mix directional scores",
+    "Convert and write ranked hits"
+  ],
+  "tool": "gpt-6.1-terra",
+  "category": "homology",
+  "ontology_task": "homology",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 34,
+  "tool_method_count": 11,
+  "ontology_outside_count": 4,
+  "ontology_alt": "gpt-6.1-terra ranks 8 of 26 in homology (Combined 19.9, SOTA baseline 21.9). It uses 11 ontology methods; 4 are outside the reference library (4 published in field)."
+}

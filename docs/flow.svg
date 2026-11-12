@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1627" viewBox="0 0 480 1627" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How gpt-6.1-terra works</title>
+<desc id="figure-description">gpt-6.1-terra, homology: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1626" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">gpt-6.1-terra</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">homology · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="376" width="464" height="577" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,243 V267" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,356 V404" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,493 V517" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,606 V630" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,719 V743" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,832 V856" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,945 V977" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1066 V1090" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1179 V1203" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1292 V1316" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1405 V1429" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1515 V1539" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M125,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="queries"/>
+<path d="M355,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="database"/>
+<rect x="34" y="382" width="182.235" height="16" fill="#edf2f3"/>
+<path d="M27,387 A6,6 0 1,0 28,392 M27,387 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="393.96" font-size="11" fill="#56657a">If large: repeat per 8,192 targets</text>
+<g data-stage="read">
+<rect x="16" y="136" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="155.96" font-size="11" fill="#56657a" font-weight="600">Sequence representation</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Encode proteins and pick mode</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Encode 20 amino acids plus unknowns; small mode uses databases</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">&lt;64 MiB, large mode uses the rest.</text>
+<text x="28" y="227.96" font-size="11" fill="#56657a">Drops: duplicate query ids</text>
+</g>
+<g data-stage="index">
+<rect x="16" y="267" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="286.96" font-size="11" fill="#56657a" font-weight="600">Sequence representation · If large</text>
+<text x="28" y="309.04" font-size="14" fill="#202c3a" font-weight="600">Group and index query words</text>
+<text x="28" y="329.32" font-size="12" fill="#56657a">Index five-symbol query words in 10 residue groups at offsets 0–4</text>
+<text x="28" y="344.32" font-size="12" fill="#56657a">and 0,2,4,5,7.</text>
+</g>
+<g data-stage="seed">
+<rect x="16" y="404" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="416" width="8" height="8" transform="rotate(45 32 420)" fill="#D55E00"/>
+<text x="40" y="423.96" font-size="11" fill="#56657a" font-weight="600">Seeding · If large</text>
+<text x="28" y="446.04" font-size="14" fill="#202c3a" font-weight="600">Match sampled target words</text>
+<text x="28" y="466.32" font-size="12" fill="#56657a">Scan 8,192 targets; initial stride 2. Skip buckets &gt;1,000; add spaced</text>
+<text x="28" y="481.32" font-size="12" fill="#56657a">seeds above 12M estimated targets.</text>
+</g>
+<g data-stage="ungapped">
+<rect x="16" y="517" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="536.96" font-size="11" fill="#56657a" font-weight="600">Prefilter · If large</text>
+<text x="28" y="559.04" font-size="14" fill="#202c3a" font-weight="600">Extend seed matches</text>
+<text x="28" y="579.32" font-size="12" fill="#56657a">Eight-residue score ≥10; extend ≤80 each way, X-drop 12. First</text>
+<text x="28" y="594.32" font-size="12" fill="#56657a">score ≥28 (26 above 12M targets) admits pair.</text>
+</g>
+<g data-stage="align">
+<rect x="16" y="630" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="649.96" font-size="11" fill="#56657a" font-weight="600">Gapped alignment · Scoring system</text>
+<text x="28" y="672.04" font-size="14" fill="#202c3a" font-weight="600">Align query–target pairs</text>
+<text x="28" y="692.32" font-size="12" fill="#56657a">Smith–Waterman over full sequences, affine gaps 11/1; all pairs if</text>
+<text x="28" y="707.32" font-size="12" fill="#56657a">small, seed-admitted pairs if large.</text>
+</g>
+<g data-stage="large_scores">
+<rect x="16" y="743" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="762.96" font-size="11" fill="#56657a" font-weight="600">If large</text>
+<text x="28" y="785.04" font-size="14" fill="#202c3a" font-weight="600">Penalize and retain hits</text>
+<text x="28" y="805.32" font-size="12" fill="#56657a">Subtract 4 max(0, ln(target/query)) and max(0, reverse−raw−10);</text>
+<text x="28" y="820.32" font-size="12" fill="#56657a">keep scores ≥60 and top 4,000.</text>
+</g>
+<g data-stage="tune">
+<rect x="16" y="856" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="875.96" font-size="11" fill="#56657a" font-weight="600">If large, every 16 batches</text>
+<text x="28" y="898.04" font-size="14" fill="#202c3a" font-weight="600">Tune later seed scans</text>
+<text x="28" y="918.32" font-size="12" fill="#56657a">Tune threshold, pattern count and stride toward 6,000 s, or 72,000 s</text>
+<text x="28" y="933.32" font-size="12" fill="#56657a">for estimated targets &gt;12M.</text>
+</g>
+<g data-stage="train">
+<rect x="16" y="977" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="989" width="8" height="8" transform="rotate(45 32 993)" fill="#D55E00"/>
+<text x="40" y="996.96" font-size="11" fill="#56657a" font-weight="600">Scoring system · If small</text>
+<text x="28" y="1019.04" font-size="14" fill="#202c3a" font-weight="600">Train position scores</text>
+<text x="28" y="1039.32" font-size="12" fill="#56657a">Train log-odds scores from ≤20 of 80 hits scoring ≥60; require 40 %</text>
+<text x="28" y="1054.32" font-size="12" fill="#56657a">coverage and 20 % identity.</text>
+</g>
+<g data-stage="rescore">
+<rect x="16" y="1090" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1102" width="8" height="8" transform="rotate(45 32 1106)" fill="#D55E00"/>
+<text x="40" y="1109.96" font-size="11" fill="#56657a" font-weight="600">Search strategy · If trained</text>
+<text x="28" y="1132.04" font-size="14" fill="#202c3a" font-weight="600">Rescan with the profile</text>
+<text x="28" y="1152.32" font-size="12" fill="#56657a">Realign all targets once; match median and 95th percentile to raw</text>
+<text x="28" y="1167.32" font-size="12" fill="#56657a">scores, adding a bonus capped at 20.</text>
+</g>
+<g data-stage="small_scores">
+<rect x="16" y="1203" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1222.96" font-size="11" fill="#56657a" font-weight="600">Search strategy · If small</text>
+<text x="28" y="1245.04" font-size="14" fill="#202c3a" font-weight="600">Adjust and rank small hits</text>
+<text x="28" y="1265.32" font-size="12" fill="#56657a">Use raw scores if untrained; subtract 6|ln length ratio|. Keep ≥55 and</text>
+<text x="28" y="1280.32" font-size="12" fill="#56657a">top 4,000, or the best hit.</text>
+</g>
+<g data-stage="reciprocal">
+<rect x="16" y="1316" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1335.96" font-size="11" fill="#56657a" font-weight="600">If small and ID sets match</text>
+<text x="28" y="1358.04" font-size="14" fill="#202c3a" font-weight="600">Mix directional scores</text>
+<text x="28" y="1378.32" font-size="12" fill="#56657a">Mix forward/reverse scores 75/25; impute missing reverse as</text>
+<text x="28" y="1393.32" font-size="12" fill="#56657a">(forward+35)/2; retain top 4,000.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="1429" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1450.04" font-size="14" fill="#202c3a" font-weight="600">Convert and write ranked hits</text>
+<text x="28" y="1470.32" font-size="12" fill="#56657a">Deduplicate; E-values and bits use λ=0.267, K=0.041. If no</text>
+<text x="28" y="1485.32" font-size="12" fill="#56657a">large-mode hits, align the first target.</text>
+<text x="28" y="1499.96" font-size="11" fill="#56657a">Drops: duplicate target ids</text>
+</g>
+<g data-input="queries">
+<rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="125" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Queries</text>
+<text x="125" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">protein FASTA</text>
+</g>
+<g data-input="database">
+<rect x="246" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>
+<text x="355" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Database</text>
+<text x="355" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">protein FASTA</text>
+</g>
+<g>
+<rect x="16" y="1539" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1559.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Ranked hits</text>
+<text x="240" y="1576.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: query, target, E-value, bits</text>
+</g>
+<rect x="16" y="1605" width="8" height="8" transform="rotate(45 20 1609)" fill="#D55E00"/>
+<text x="30" y="1612.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>
