@@ -50,8 +50,8 @@
 <rect x="16" y="517" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="536.96" font-size="11" fill="#56657a" font-weight="600">Prefilter · If large</text>
 <text x="28" y="559.04" font-size="14" fill="#202c3a" font-weight="600">Extend seed matches</text>
-<text x="28" y="579.32" font-size="12" fill="#56657a">Eight-residue score ≥10; extend ≤80 each way, X-drop 12. First</text>
-<text x="28" y="594.32" font-size="12" fill="#56657a">score ≥28 (26 above 12M targets) admits pair.</text>
+<text x="28" y="579.32" font-size="12" fill="#56657a">Eight-residue score ≥10; extend ≤80 aa each way, X-drop 12. First</text>
+<text x="28" y="594.32" font-size="12" fill="#56657a">score ≥28 (26 above 12M targets) admits pair</text>
 </g>
 <g data-stage="align">
 <rect x="16" y="630" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
@@ -93,7 +93,7 @@
 <g data-stage="small_scores">
 <rect x="16" y="1203" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="1222.96" font-size="11" fill="#56657a" font-weight="600">Search strategy · If small</text>
-<text x="28" y="1245.04" font-size="14" fill="#202c3a" font-weight="600">Adjust and rank small hits</text>
+<text x="28" y="1245.04" font-size="14" fill="#202c3a" font-weight="600">Rank adjusted small-mode hits</text>
 <text x="28" y="1265.32" font-size="12" fill="#56657a">Use raw scores if untrained; subtract 6|ln length ratio|. Keep ≥55 and</text>
 <text x="28" y="1280.32" font-size="12" fill="#56657a">top 4,000, or the best hit.</text>
 </g>

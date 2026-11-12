@@ -194,7 +194,7 @@
     {
       "id": "ungapped",
       "title": "Extend seed matches",
-      "detail": "Eight-residue score ≥10; extend ≤80 each way, X-drop 12. First score ≥28 (26 above 12M targets) admits pair.",
+      "detail": "Eight-residue score ≥10; extend ≤80 aa each way, X-drop 12. First score ≥28 (26 above 12M targets) admits pair",
       "methods": [
         "prefilter/ungapped_filtering/ungapped_extension"
       ],
@@ -500,7 +500,7 @@
     },
     {
       "id": "small_scores",
-      "title": "Adjust and rank small hits",
+      "title": "Rank adjusted small-mode hits",
       "detail": "Use raw scores if untrained; subtract 6|ln length ratio|. Keep ≥55 and top 4,000, or the best hit.",
       "methods": [
         "search_strategy/pass_structure/single_pass"

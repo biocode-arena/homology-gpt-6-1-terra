@@ -11,7 +11,7 @@
     "Tune later seed scans",
     "Train position scores",
     "Rescan with the profile",
-    "Adjust and rank small hits",
+    "Rank adjusted small-mode hits",
     "Mix directional scores",
     "Convert and write ranked hits"
   ],

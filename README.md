@@ -18,20 +18,16 @@ Rank 8 of 26 in the homology Software Ranking, feed of 2026-11-11.
 
 ## How it works
 
-![gpt-6.1-terra, homology, 12 stages: Encode proteins and pick mode; Group and index query words; Match sampled target words; Extend seed matches; Align query–target pairs; Penalize and retain hits; Tune later seed scans; Train position scores; Rescan with the profile; Adjust and rank small hits; Mix directional scores; Convert and write ranked hits](docs/flow.svg)
+![gpt-6.1-terra, homology, 12 stages: Encode proteins and pick mode; Group and index query words; Match sampled target words; Extend seed matches; Align query–target pairs; Penalize and retain hits; Tune later seed scans; Train position scores; Rescan with the profile; Rank adjusted small-mode hits; Mix directional scores; Convert and write ranked hits](docs/flow.svg)
 
 *Figure 1. How gpt-6.1-terra works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-Given query and database FASTA files, it switches at a database file size of 64 MiB.
-Below this limit, it scores every pair with 16-bit SIMD BLOSUM62 local alignment and builds a profile from the query at double weight and up to 20 hits passing traceback coverage and identity checks.
-When a profile forms, it scores all targets again and maps profile scores linearly onto the raw-score scale by matching medians and 95th percentiles, then adds at most 20 raw units where the mapped profile score is higher.
-Matching query and target identifier sets also trigger reciprocal score blending.
-For larger databases, it streams targets against reduced-alphabet five-position query seed indexes, skips frequent words, applies an eight-residue score filter and bounded ungapped X-drop extension, and aligns survivors.
-Measured throughput adjusts seed stride, pattern count and thresholds.
-Both paths apply length penalties; the larger path also penalizes matches whose reversed target scores substantially better.
-Both paths write up to 4,000 ranked hits per query as bit scores and approximate E-values.
-The small path initially retains adjusted scores of at least 55, or the best-scoring target if none pass; reciprocal blending can lower scores and add reverse-direction hits before the final cap.
-The large path retains adjusted scores of at least 60; a query with no retained hit receives the first database record whatever its score.
+- Scores all pairs with 16-bit SIMD BLOSUM62 local alignment for database files below 64 MiB
+- Builds small-database profiles from a double-weighted query and up to 20 hits passing coverage and identity checks
+- Maps profile scores to raw scores by matching medians and 95th percentiles, adding up to 20 units when a profile forms
+- For larger databases, filters five-position reduced-alphabet seed matches before aligning survivors
+- Penalizes length on both paths and large-database matches whose reversed target scores substantially better
+- Writes up to 4,000 hits per query, with fallback to the best target for small databases or first record for large ones
 
 ## Design compared with established tools
 
